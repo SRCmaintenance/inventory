@@ -1,0 +1,9 @@
+{
+  "name": "RiverRack — Spoon River Maintenance Inventory",
+  "short_name": "RiverRack",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#182459",
+  "theme_color": "#182459",
+  "icons": []
+}

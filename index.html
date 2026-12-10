@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RiverRack | Spoon River Maintenance Inventory</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#182459" />
+  <style>
+    :root {
+      --src-navy: #182459;
+      --src-navy-dark: #10183d;
+      --src-sage: #5F927A;
+      --src-sage-dark: #48735f;
+      --src-gold: #D9B273;
+      --src-gold-light: #fdf6e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--src-navy) 0%, var(--src-navy-dark) 100%);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      border-bottom: 3px solid var(--src-gold);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: var(--src-gold);
+      font-weight: 600;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      border: none;
+    }
+    .status-online { background: var(--green-bg); color: var(--green); }
+    .status-offline { background: var(--amber-bg); color: var(--amber); }
+    .btn-header {
+      background: rgba(255,255,255,0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Main Container & Tabs */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 45;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 10px 6px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn.active {
+      color: var(--src-navy);
+    }
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: var(--src-sage);
+      border-radius: 0 0 4px 4px;
+    }
+    .nav-icon { font-size: 18px; }
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: 24%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    /* Sheldon Guided Assistant */
+    .sheldon-banner {
+      background: linear-gradient(135deg, var(--src-navy) 0%, #24357a 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(24, 36, 89, 0.16);
+      border-left: 5px solid var(--src-gold);
+    }
+    .sheldon-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .sheldon-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--src-sage);
+      color: #fff;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--src-gold);
+      flex-shrink: 0;
+    }
+    .sheldon-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .sheldon-sub {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin: 2px 0 0 0;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .big-tile {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      transition: transform 0.08s ease;
+    }
+    .big-tile:active { transform: scale(0.98); }
+    .big-tile.primary {
+      background: var(--src-sage);
+      border-color: var(--src-sage-dark);
+      color: #fff;
+    }
+    .big-tile.primary .tile-desc { color: #ecfdf5; }
+    .tile-icon { font-size: 24px; }
+    .tile-title { font-size: 15px; font-weight: 800; }
+    .tile-desc { font-size: 12px; color: var(--muted); line-height: 1.3; }
+
+    .wizard-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .wizard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .wizard-step-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--src-sage-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .wizard-prompt {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--src-navy);
+      margin: 0 0 12px 0;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .choice-btn {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--src-navy);
+      cursor: pointer;
+      text-align: center;
+    }
+    .choice-btn:hover, .choice-btn:active {
+      background: #eef2ff;
+      border-color: var(--src-navy);
+    }
+    .choice-btn.sage {
+      background: #ecfdf5;
+      border-color: var(--src-sage);
+      color: #065f46;
+      grid-column: 1 / -1;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    /* Inventory Tab */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 12px 38px 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 16px;
+      background: #fff;
+    }
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--src-navy);
+      color: #fff;
+      border-color: var(--src-navy);
+    }
+    .inv-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    }
+    .inv-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .inv-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--src-navy);
+    }
+    .inv-meta {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .b-tool { background: #e0e7ff; color: #1e3a8a; }
+    .b-supply { background: #ecfdf5; color: #065f46; }
+    .b-good { background: var(--green-bg); color: var(--green); }
+    .b-warn { background: var(--amber-bg); color: var(--amber); }
+    .b-bad { background: var(--danger-bg); color: var(--danger); }
+    .b-details { background: #f3e8ff; color: #6b21a8; }
+
+    .stepper-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--src-navy);
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .step-qty {
+      min-width: 32px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .inv-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      gap: 8px;
+    }
+    .btn-sm {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-sm.danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    /* Export & Admin Tab */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--src-navy);
+    }
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .section-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+    }
+    .section-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: var(--src-navy);
+    }
+
+    /* Forms & Modals */
+    .form-group { margin-bottom: 11px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: #fff;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--src-navy);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-sage {
+      background: var(--src-sage);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .photo-box {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+    }
+    .modal h2 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      color: var(--src-navy);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--src-navy);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <!-- Spoon River College Hexagon Emblem (100% Offline SVG) -->
+      <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="#5F927A" stroke="#D9B273" stroke-width="3.5"/>
+        <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="#182459"/>
+        <text x="32" y="37" text-anchor="middle" fill="#D9B273" font-family="Arial, sans-serif" font-weight="900" font-size="16">SRC</text>
+      </svg>
+      <div>
+        <h1>RiverRack</h1>
+        <small id="userLabel">Spoon River Maintenance</small>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="syncBadge" class="status-pill status-online" onclick="manualSync()">● Online</button>
+      <button id="signOutBtn" class="btn-header" style="display:none;" onclick="signOut()">Lock</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: SHELDON SHOP ASSISTANT -->
+  <div id="tab-sheldon" class="tab-panel active">
+    <div class="sheldon-banner">
+      <div class="sheldon-header">
+        <div class="sheldon-avatar">S</div>
+        <div>
+          <h2 class="sheldon-title">Sheldon — Shop Assistant</h2>
+          <p class="sheldon-sub" id="sheldonGreeting">"Hi! I'm Sheldon your shop assistant. What are we tracking today?"</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="sheldonHome">
+      <div class="action-grid">
+        <button class="big-tile primary" onclick="startAddWizard()">
+          <span class="tile-icon">➕</span>
+          <span class="tile-title">+ Add New Item</span>
+          <span class="tile-desc">Fast 4-campus enrollment with serial loop & camera</span>
+        </button>
+        <button class="big-tile" onclick="startUpdateWizard()">
+          <span class="tile-icon">🔄</span>
+          <span class="tile-title">Update Item</span>
+          <span class="tile-desc">+1 / -1 qty, move campus, or flag Needs Repair</span>
+        </button>
+        <button class="big-tile" onclick="startFindWizard()">
+          <span class="tile-icon">🔍</span>
+          <span class="tile-title">Find an Item</span>
+          <span class="tile-desc">Search by name, campus, area, brand, or serial</span>
+        </button>
+        <button class="big-tile" onclick="showAlertsReport()">
+          <span class="tile-icon">⚠️</span>
+          <span class="tile-title">Low / Repair Report</span>
+          <span class="tile-desc" id="alertSummaryDesc">Check low stock & broken tools</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="sheldonWorkspace" style="display:none;"></div>
+  </div>
+
+  <!-- TAB 2: INVENTORY LIST -->
+  <div id="tab-inventory" class="tab-panel">
+    <div class="search-box">
+      <input type="search" id="invSearch" placeholder="Search tools, supplies, serial, campus, area..." oninput="renderInventory()" />
+      <button id="invClearBtn" class="clear-search" onclick="clearInvSearch()">✕</button>
+    </div>
+
+    <div class="filter-pills" id="invFilterPills">
+      <button class="pill active" data-filter="ALL" onclick="setInvFilter('ALL', this)">All</button>
+      <button class="pill" data-filter="Tool" onclick="setInvFilter('Tool', this)">Tools</button>
+      <button class="pill" data-filter="Supply" onclick="setInvFilter('Supply', this)">Supplies</button>
+      <button class="pill" data-filter="LOW" onclick="setInvFilter('LOW', this)">Low Stock</button>
+      <button class="pill" data-filter="REPAIR" onclick="setInvFilter('REPAIR', this)">Needs Repair</button>
+      <button class="pill" data-filter="DETAILS" onclick="setInvFilter('DETAILS', this)">Needs Details</button>
+    </div>
+
+    <div class="filter-pills" id="invCampusPills">
+      <button class="pill active" data-campus="ALL" onclick="setInvCampus('ALL', this)">All Campuses</button>
+      <button class="pill" data-campus="Canton" onclick="setInvCampus('Canton', this)">Canton</button>
+      <button class="pill" data-campus="Macomb" onclick="setInvCampus('Macomb', this)">Macomb</button>
+      <button class="pill" data-campus="Havana" onclick="setInvCampus('Havana', this)">Havana</button>
+      <button class="pill" data-campus="Rushville" onclick="setInvCampus('Rushville', this)">Rushville</button>
+    </div>
+
+    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px;" id="invCountLabel">0 items</div>
+    <div id="inventoryList"></div>
+  </div>
+
+  <!-- TAB 3: EXPORT & ADMIN -->
+  <div id="tab-export" class="tab-panel">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="statLineItems">0</div>
+        <div class="stat-lbl">Total Line Items</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statTotalValue">$0</div>
+        <div class="stat-lbl">Total Shop Value</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statToolsCount">0</div>
+        <div class="stat-lbl">Tracked Tools</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statAlertsCount">0</div>
+        <div class="stat-lbl">Low / Needs Repair</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3>📊 Export & Cloud Sync</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Download a spreadsheet backup anytime or force a two-way sync with your Master Google Sheet.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-sage" onclick="downloadCSV()">⬇ Download CSV Spreadsheet</button>
+        <button class="btn-secondary" onclick="manualSync()">↻ Sync Now with Google Sheet</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3>🔒 Supervisor Admin Settings</h3>
+      <div id="adminLockedBox">
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          Enter Supervisor Admin PIN to import master CSVs, configure Apps Script URL, download/restore JSON backups, or clear inventory.
+        </p>
+        <div class="form-row">
+          <input type="password" id="adminPinInput" placeholder="Admin PIN" inputmode="numeric" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+          <button class="btn-primary" onclick="unlockAdmin()">Unlock Admin</button>
+        </div>
+      </div>
+
+      <div id="adminUnlockedBox" style="display:none;">
+        <div style="background:var(--green-bg); color:var(--green); padding:8px 12px; border-radius:8px; font-size:12.5px; font-weight:700; margin-bottom:12px;">
+          🔓 Supervisor Admin Unlocked
+        </div>
+
+        <div class="form-group">
+          <label>Google Apps Script Web App URL</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button class="btn-secondary" style="margin-top:6px; width:100%;" onclick="saveGasUrl()">Save Apps Script URL</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+
+        <div class="form-group">
+          <label>Import Master CSV</label>
+          <input type="file" id="csvImportInput" accept=".csv" />
+          <div class="form-row" style="margin-top:8px;">
+            <button class="btn-primary" onclick="importCSV('merge')">Merge & Update by ID</button>
+            <button class="btn-danger" onclick="importCSV('replace')">Replace All</button>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+
+        <div class="form-group">
+          <label>Device JSON Backup & Restore</label>
+          <div class="form-row">
+            <button class="btn-secondary" onclick="downloadJSON()">⬇ Export JSON</button>
+            <button class="btn-secondary" onclick="document.getElementById('jsonRestoreInput').click()">⬆ Restore JSON</button>
+          </div>
+          <input type="file" id="jsonRestoreInput" accept=".json" style="display:none;" onchange="restoreJSON(event)" />
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+
+        <button class="btn-danger" style="width:100%;" onclick="clearAllInventory()">🗑️ Clear All Inventory</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-sheldon" onclick="switchTab('sheldon')">
+    <span class="nav-icon">🤖</span>
+    <span>Sheldon</span>
+  </button>
+  <button class="nav-btn" id="nav-inventory" onclick="switchTab('inventory')">
+    <span class="nav-icon">📦</span>
+    <span>Inventory</span>
+    <span class="nav-badge" id="navAlertBadge">0</span>
+  </button>
+  <button class="nav-btn" id="nav-export" onclick="switchTab('export')">
+    <span class="nav-icon">⚙️</span>
+    <span>Export & Admin</span>
+  </button>
+</nav>
+
+<!-- LOGIN MODAL (Zero inventory data in public HTML) -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal">
+    <h2>RiverRack Crew Sign-In</h2>
+    <p style="font-size:13px; color:#475569; margin-top:0;">
+      Sign in once with your Spoon River College email and crew passcode to connect to the shop inventory.
+    </p>
+    <div class="form-group">
+      <label>Work Email (@src.edu)</label>
+      <input type="email" id="loginEmail" placeholder="name@src.edu" onkeydown="if(event.key==='Enter') submitLogin()" />
+    </div>
+    <div class="form-group">
+      <label>Crew Passcode</label>
+      <input type="password" id="loginPasscode" placeholder="Enter crew passcode" onkeydown="if(event.key==='Enter') submitLogin()" />
+    </div>
+    <div class="form-group" id="loginUrlGroup">
+      <label>Apps Script Web App URL (Saved on this device)</label>
+      <input type="url" id="loginGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div id="loginError" style="color:var(--danger); font-size:13px; font-weight:700; margin-bottom:8px;"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="loginBtn" onclick="submitLogin()">Unlock RiverRack</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ITEM MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h2>Edit Inventory Item</h2>
+    <input type="hidden" id="eId" />
+    <input type="hidden" id="ePhotoUrl" />
+
+    <!-- Optional Camera Capture -->
+    <div class="photo-box">
+      <div style="font-size:13px; font-weight:700; color:var(--src-navy); margin-bottom:6px;">
+        📷 Tool / Serial Plate / Damage Photo (Optional)
+      </div>
+      <input type="file" id="editPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'editPhotoStatus', 'editPhotoPreview', 'ePhotoUrl')" style="font-size:13px;" />
+      <div id="editPhotoStatus" style="font-size:12px; color:#475569; margin-top:6px;"></div>
+      <img id="editPhotoPreview" class="photo-preview" alt="Item preview" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="eCategory">
+          <option value="Tool">Tool</option>
+          <option value="Supply">Supply</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Campus</label>
+        <select id="eCampus">
+          <option value="Canton">Canton</option>
+          <option value="Macomb">Macomb</option>
+          <option value="Havana">Havana</option>
+          <option value="Rushville">Rushville</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Item Name *</label>
+      <input type="text" id="eName" required />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Area / Location *</label>
+        <input type="text" id="eArea" placeholder="e.g. Tool Crib - Rack A" />
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="eQty" min="0" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Serial / Asset Tag</label>
+        <input type="text" id="eSerial" />
+      </div>
+      <div class="form-group">
+        <label>Condition / Status</label>
+        <select id="eStatus">
+          <option value="Good">Good</option>
+          <option value="In Use">In Use</option>
+          <option value="Needs Repair">Needs Repair</option>
+          <option value="Broken">Broken</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Brand / Model</label>
+        <input type="text" id="eBrand" />
+      </div>
+      <div class="form-group">
+        <label>Subcategory</label>
+        <input type="text" id="eSubcat" placeholder="e.g. Power Tools, HVAC" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Unit Value ($)</label>
+        <input type="number" id="eUnitVal" step="0.01" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Min Stock Alert</label>
+        <input type="number" id="eMinStock" min="0" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Assigned To</label>
+      <input type="text" id="eAssigned" placeholder="e.g. Canton Shop, Van 2" />
+    </div>
+
+    <div class="form-group">
+      <label>Description / Notes</label>
+      <textarea id="eDesc" rows="2"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn-primary" style="width:auto;" onclick="saveEditModal()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Optional: Paste your deployed Google Apps Script Web App URL below after deploying Code.gs
+  const DEFAULT_GAS_URL = "";
+
+  const STORAGE_KEYS = {
+    SESSION: 'src_riverrack_session_v1',
+    ITEMS: 'src_riverrack_items_v1',
+    QUEUE: 'src_riverrack_queue_v1',
+    GAS_URL: 'src_riverrack_gas_url_v1',
+    LAST_LOC: 'src_riverrack_last_loc_v1'
+  };
+
+  let state = {
+    session: null,
+    items: [],
+    queue: [],
+    gasUrl: DEFAULT_GAS_URL,
+    adminPin: null,
+    invFilter: 'ALL',
+    invCampus: 'ALL',
+    lastLocation: null,
+    wizard: {},
+    isGasEmbedded: (typeof google !== 'undefined' && google.script && google.script.run)
+  };
+
+  if ('serviceWorker' in navigator && !state.isGasEmbedded) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadLocalState();
+    updateNetworkBadge();
+    window.addEventListener('online', () => { updateNetworkBadge(); flushSyncQueue(); });
+    window.addEventListener('offline', updateNetworkBadge);
+
+    document.getElementById('loginGasUrl').value = state.gasUrl || '';
+    document.getElementById('gasUrlInput').value = state.gasUrl || '';
+    if (state.isGasEmbedded) {
+      document.getElementById('loginUrlGroup').style.display = 'none';
+    }
+
+    if (!state.session) {
+      document.getElementById('loginModal').style.display = 'flex';
+    } else {
+      document.getElementById('userLabel').textContent = state.session.email;
+      document.getElementById('signOutBtn').style.display = 'inline-block';
+      refreshAllViews();
+      refreshFromServer();
+    }
+  });
+
+  function loadLocalState() {
+    try {
+      state.session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      state.items = JSON.parse(localStorage.getItem(STORAGE_KEYS.ITEMS) || '[]');
+      state.queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
+      state.gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL;
+      state.lastLocation = JSON.parse(localStorage.getItem(STORAGE_KEYS.LAST_LOC) || 'null');
+    } catch (e) {
+      state.items = [];
+      state.queue = [];
+    }
+  }
+
+  function saveLocalState() {
+    localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
+    localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(state.queue));
+  }
+
+  function showToast(msg, duration = 3200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.style.display = 'none'; }, duration);
+  }
+
+  function updateNetworkBadge() {
+    const badge = document.getElementById('syncBadge');
+    const pending = state.queue.length;
+    if (navigator.onLine) {
+      badge.className = 'status-pill status-online';
+      badge.textContent = pending > 0 ? `↻ Syncing (${pending})` : '● Online';
+    } else {
+      badge.className = 'status-pill status-offline';
+      badge.textContent = pending > 0 ? `Offline (${pending} queued)` : 'Offline Cache';
+    }
+  }
+
+  async function callBackend(payload) {
+    if (state.isGasEmbedded) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(res => resolve(res))
+          .withFailureHandler(err => reject(err))
+          .handleClientRequest(payload);
+      });
+    }
+
+    const url = (state.gasUrl || '').trim();
+    if (!url) {
+      throw new Error('Google Apps Script Web App URL is not configured yet.');
+    }
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return await response.json();
+  }
+
+  async function submitLogin() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const passcode = document.getElementById('loginPasscode').value.trim();
+    const urlInput = document.getElementById('loginGasUrl').value.trim();
+    const errBox = document.getElementById('loginError');
+    const btn = document.getElementById('loginBtn');
+    errBox.textContent = '';
+
+    if (!state.isGasEmbedded) {
+      if (!urlInput) {
+        errBox.textContent = 'Paste your deployed Google Apps Script Web App URL first.';
+        return;
+      }
+      state.gasUrl = urlInput;
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, urlInput);
+      document.getElementById('gasUrlInput').value = urlInput;
+    }
+
+    if (!email || !passcode) {
+      errBox.textContent = 'Enter both your @src.edu email and crew passcode.';
+      return;
+    }
+
+    if (!navigator.onLine) {
+      errBox.textContent = 'You are offline. Connect to Wi-Fi once to sign in and sync.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Connecting...';
+
+    try {
+      const res = await callBackend({ action: 'login', email, passcode });
+      if (!res.ok) {
+        errBox.textContent = res.error || 'Login failed.';
+        btn.disabled = false;
+        btn.textContent = 'Unlock RiverRack';
+        return;
+      }
+
+      state.session = { email, passcode };
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session));
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('userLabel').textContent = email;
+      document.getElementById('signOutBtn').style.display = 'inline-block';
+
+      await refreshFromServer();
+      refreshAllViews();
+      showToast('Connected to RiverRack inventory!');
+    } catch (e) {
+      errBox.textContent = 'Connection error: ' + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Unlock RiverRack';
+    }
+  }
+
+  function signOut() {
+    if (!confirm('Lock RiverRack on this device?')) return;
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    state.session = null;
+    state.adminPin = null;
+    document.getElementById('signOutBtn').style.display = 'none';
+    document.getElementById('adminUnlockedBox').style.display = 'none';
+    document.getElementById('adminLockedBox').style.display = 'block';
+    document.getElementById('loginModal').style.display = 'flex';
+  }
+
+  async function refreshFromServer() {
+    if (!navigator.onLine || !state.session) return;
+    try {
+      if (state.queue.length > 0) {
+        await flushSyncQueue();
+        return;
+      }
+      const res = await callBackend({
+        action: 'getInventory',
+        email: state.session.email,
+        passcode: state.session.passcode
+      });
+      if (res.ok && Array.isArray(res.items)) {
+        state.items = res.items;
+        saveLocalState();
+        refreshAllViews();
+      }
+    } catch (e) {
+      console.warn('Using local inventory cache:', e);
+    }
+  }
+
+  async function flushSyncQueue() {
+    if (!navigator.onLine || state.queue.length === 0 || !state.session) return;
+    try {
+      const res = await callBackend({
+        action: 'syncQueue',
+        email: state.session.email,
+        passcode: state.session.passcode,
+        adminPin: state.adminPin,
+        operations: state.queue
+      });
+      if (res.ok) {
+        state.queue = [];
+        if (Array.isArray(res.items)) state.items = res.items;
+        saveLocalState();
+        updateNetworkBadge();
+        refreshAllViews();
+        showToast('Offline inventory changes synced!');
+      }
+    } catch (e) {
+      console.warn('Sync retry later:', e);
+    }
+  }
+
+  function manualSync() {
+    if (!navigator.onLine) {
+      showToast('Offline — changes are saved locally and will sync automatically.');
+      return;
+    }
+    showToast('Syncing with Google Sheet...');
+    refreshFromServer();
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    document.getElementById(`nav-${tabName}`).classList.add('active');
+    refreshAllViews();
+  }
+
+  function isAlertItem(item) {
+    const status = String(item['Condition / Status'] || '').toLowerCase();
+    if (status === 'needs repair' || status === 'broken') return true;
+    const min = Number(item['Min Stock Alert']);
+    const qty = Number(item.Quantity);
+    if (!isNaN(min) && item['Min Stock Alert'] !== '' && qty <= min) return true;
+    return false;
+  }
+
+  function needsDetails(item) {
+    return !item['Unit Value'] || Number(item['Unit Value']) === 0 || !String(item.Description || '').trim();
+  }
+
+  function refreshAllViews() {
+    const alerts = state.items.filter(isAlertItem);
+    const badge = document.getElementById('navAlertBadge');
+    if (alerts.length > 0) {
+      badge.textContent = alerts.length;
+      badge.style.display = 'inline-block';
+      document.getElementById('alertSummaryDesc').textContent = `${alerts.length} item${alerts.length === 1 ? '' : 's'} need attention`;
+    } else {
+      badge.style.display = 'none';
+      document.getElementById('alertSummaryDesc').textContent = 'All stock & tools look good';
+    }
+
+    // Export Stats
+    let totalVal = 0;
+    let toolsCount = 0;
+    state.items.forEach(it => {
+      const q = Number(it.Quantity) || 0;
+      const uv = Number(it['Unit Value']) || 0;
+      totalVal += q * uv;
+      if (it.Category === 'Tool') toolsCount += (q || 1);
+    });
+    document.getElementById('statLineItems').textContent = state.items.length;
+    document.getElementById('statTotalValue').textContent = '$' + totalVal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    document.getElementById('statToolsCount').textContent = toolsCount;
+    document.getElementById('statAlertsCount').textContent = alerts.length;
+
+    renderInventory();
+  }
+
+  /* =========================================================
+     SHELDON GUIDED ASSISTANT FLOWS
+  ========================================================= */
+  function resetSheldon() {
+    document.getElementById('sheldonWorkspace').style.display = 'none';
+    document.getElementById('sheldonWorkspace').innerHTML = '';
+    document.getElementById('sheldonHome').style.display = 'block';
+  }
+
+  function renderWizardCard(stepLabel, promptText, bodyHtml) {
+    document.getElementById('sheldonHome').style.display = 'none';
+    const ws = document.getElementById('sheldonWorkspace');
+    ws.style.display = 'block';
+    ws.innerHTML = `
+      <div class="wizard-card">
+        <div class="wizard-top">
+          <span class="wizard-step-label">${escapeHtml(stepLabel)}</span>
+          <button class="btn-sm" onclick="resetSheldon()">✕ Cancel</button>
+        </div>
+        <h3 class="wizard-prompt">${escapeHtml(promptText)}</h3>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function startAddWizard() {
+    state.wizard = { photoUrl: '' };
+    renderWizardCard('Step 1 of 6 • Category', 'Are we enrolling a Tool or a Supply?', `
+      <div class="choice-grid">
+        <button class="choice-btn" onclick="setWizardCategory('Tool')">🛠️ Tool</button>
+        <button class="choice-btn" onclick="setWizardCategory('Supply')">📦 Supply</button>
+      </div>
+    `);
+  }
+
+  function setWizardCategory(cat) {
+    state.wizard.Category = cat;
+    const sameBtn = state.lastLocation
+      ? `<button class="choice-btn sage" onclick="useSameLocation()">⚡ Same: ${escapeHtml(state.lastLocation.campus)} · ${escapeHtml(state.lastLocation.area)}</button>`
+      : '';
+    renderWizardCard('Step 2 of 6 • Campus', 'Which campus is this located at?', `
+      <div class="choice-grid">
+        ${sameBtn}
+        <button class="choice-btn" onclick="setWizardCampus('Canton')">Canton</button>
+        <button class="choice-btn" onclick="setWizardCampus('Macomb')">Macomb</button>
+        <button class="choice-btn" onclick="setWizardCampus('Havana')">Havana</button>
+        <button class="choice-btn" onclick="setWizardCampus('Rushville')">Rushville</button>
+      </div>
+    `);
+  }
+
+  function useSameLocation() {
+    state.wizard.Campus = state.lastLocation.campus;
+    state.wizard.Area = state.lastLocation.area;
+    askWizardItemName();
+  }
+
+  function setWizardCampus(campus) {
+    state.wizard.Campus = campus;
+    renderWizardCard('Step 3 of 6 • Area / Room', `Where in ${campus} is it stored?`, `
+      <div class="form-group">
+        <input type="text" id="wizAreaInput" placeholder="e.g. Tool Crib - Rack A, Maintenance Shop" onkeydown="if(event.key==='Enter') submitWizardArea()" />
+      </div>
+      <button class="btn-primary" onclick="submitWizardArea()">Next →</button>
+      <div class="chip-row">
+        <button class="chip-btn" onclick="pickAreaChip('Tool Crib - Rack A')">Tool Crib - Rack A</button>
+        <button class="chip-btn" onclick="pickAreaChip('Maintenance Shop')">Maintenance Shop</button>
+        <button class="chip-btn" onclick="pickAreaChip('Bay 2 Floor')">Bay 2 Floor</button>
+        <button class="chip-btn" onclick="pickAreaChip('Mechanical Room')">Mechanical Room</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('wizAreaInput').focus(), 80);
+  }
+
+  function pickAreaChip(val) {
+    document.getElementById('wizAreaInput').value = val;
+    submitWizardArea();
+  }
+
+  function submitWizardArea() {
+    const area = document.getElementById('wizAreaInput').value.trim();
+    if (!area) { alert('Enter an Area or Room name.'); return; }
+    state.wizard.Area = area;
+    askWizardItemName();
+  }
+
+  function askWizardItemName() {
+    renderWizardCard('Step 4 of 6 • Item Details', `What is the ${state.wizard.Category.toLowerCase()} name?`, `
+      <div class="form-group">
+        <label>Item Name *</label>
+        <input type="text" id="wizNameInput" placeholder="e.g. Milwaukee M18 Hammer Drill" onkeydown="if(event.key==='Enter') submitWizardName()" />
+      </div>
+      <div class="form-group">
+        <label>Brand / Model (Optional)</label>
+        <input type="text" id="wizBrandInput" placeholder="e.g. Milwaukee 2904-20" />
+      </div>
+      <div class="photo-box">
+        <div style="font-size:12.5px; font-weight:700; color:var(--src-navy); margin-bottom:4px;">
+          📷 Snap Photo of Tool / Serial Plate (Optional)
+        </div>
+        <input type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'wizPhotoStatus', 'wizPhotoPreview', null)" style="font-size:12.5px;" />
+        <div id="wizPhotoStatus" style="font-size:12px; color:#475569; margin-top:4px;"></div>
+        <img id="wizPhotoPreview" class="photo-preview" alt="Preview" />
+      </div>
+      <button class="btn-primary" onclick="submitWizardName()">Next →</button>
+    `);
+    setTimeout(() => document.getElementById('wizNameInput').focus(), 80);
+  }
+
+  function submitWizardName() {
+    const name = document.getElementById('wizNameInput').value.trim();
+    if (!name) { alert('Enter an item name.'); return; }
+    state.wizard.ItemName = name;
+    state.wizard.Brand = document.getElementById('wizBrandInput').value.trim();
+    askWizardQuantity();
+  }
+
+  function askWizardQuantity() {
+    renderWizardCard('Step 5 of 6 • Quantity', `How many "${state.wizard.ItemName}" are we adding?`, `
+      <div class="choice-grid" style="margin-bottom:12px;">
+        <button class="choice-btn" onclick="setWizardQuantity(1)">1</button>
+        <button class="choice-btn" onclick="setWizardQuantity(2)">2</button>
+        <button class="choice-btn" onclick="setWizardQuantity(5)">5</button>
+        <button class="choice-btn" onclick="setWizardQuantity(10)">10</button>
+      </div>
+      <div class="form-row">
+        <input type="number" id="wizCustomQty" min="1" placeholder="Custom qty..." />
+        <button class="btn-primary" onclick="setWizardQuantity(Number(document.getElementById('wizCustomQty').value))">Use Custom</button>
+      </div>
+    `);
+  }
+
+  function setWizardQuantity(qty) {
+    if (!qty || qty < 1) { alert('Enter a quantity of 1 or more.'); return; }
+    state.wizard.Quantity = qty;
+
+    if (state.wizard.Category === 'Supply') {
+      finalizeWizardItems([{ serial: '', qty: qty }]);
+      return;
+    }
+
+    // Tool serial flow
+    if (qty === 1) {
+      renderWizardCard('Step 6 of 6 • Serial / Asset Tag', 'Enter Serial / Asset Tag (or skip):', `
+        <div class="form-group">
+          <input type="text" id="wizSingleSerial" placeholder="Scan or type serial #..." onkeydown="if(event.key==='Enter') finalizeWizardItems([{ serial: this.value.trim(), qty: 1 }])" />
+        </div>
+        <div class="form-row">
+          <button class="btn-secondary" onclick="finalizeWizardItems([{ serial: '', qty: 1 }])">No Serial / Skip</button>
+          <button class="btn-sage" onclick="finalizeWizardItems([{ serial: document.getElementById('wizSingleSerial').value.trim(), qty: 1 }])">Save Tool ✓</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('wizSingleSerial').focus(), 80);
+    } else {
+      renderWizardCard('Step 6 of 6 • Serial / Asset Tags', `You are adding ${qty} tools. Track each serial individually?`, `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn-sage" onclick="startSerialLoop(${qty})">🔢 Enter Each Serial (${qty} separate records)</button>
+          <button class="btn-secondary" onclick="finalizeWizardItems([{ serial: '', qty: ${qty} }])">Save as One Entry (Qty: ${qty})</button>
+        </div>
+      `);
+    }
+  }
+
+  function startSerialLoop(total) {
+    state.wizard.serialList = [];
+    renderSerialLoopStep(1, total);
+  }
+
+  function renderSerialLoopStep(current, total) {
+    renderWizardCard(`Serial #${current} of ${total}`, `Enter Serial / Asset Tag for Unit #${current}:`, `
+      <div class="form-group">
+        <input type="text" id="wizLoopSerial" placeholder="Unit #${current} serial..." onkeydown="if(event.key==='Enter') nextSerialLoop(${current}, ${total})" />
+      </div>
+      <div class="form-row">
+        <button class="btn-secondary" onclick="nextSerialLoop(${current}, ${total}, true)">Skip Unit #${current}</button>
+        <button class="btn-primary" onclick="nextSerialLoop(${current}, ${total}, false)">Next →</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('wizLoopSerial').focus(), 80);
+  }
+
+  function nextSerialLoop(current, total, skip) {
+    const val = skip ? '' : document.getElementById('wizLoopSerial').value.trim();
+    state.wizard.serialList.push({ serial: val, qty: 1 });
+    if (current < total) {
+      renderSerialLoopStep(current + 1, total);
+    } else {
+      finalizeWizardItems(state.wizard.serialList);
+    }
+  }
+
+  async function finalizeWizardItems(entries) {
+    state.lastLocation = { campus: state.wizard.Campus, area: state.wizard.Area };
+    localStorage.setItem(STORAGE_KEYS.LAST_LOC, JSON.stringify(state.lastLocation));
+
+    const baseTime = Date.now();
+    const newRecords = entries.map((ent, idx) => ({
+      ID: 'SRC-I' + (baseTime + idx).toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
+      Category: state.wizard.Category,
+      'Item Name': state.wizard.ItemName,
+      Campus: state.wizard.Campus,
+      'Area / Location': state.wizard.Area,
+      Quantity: ent.qty,
+      'Serial / Asset Tag': ent.serial,
+      Subcategory: '',
+      Description: '',
+      'Unit Value': '',
+      'Total Value': '',
+      'Condition / Status': 'Good',
+      'Brand / Model': state.wizard.Brand || '',
+      'Min Stock Alert': '',
+      'Assigned To': '',
+      PhotoURL: state.wizard.photoUrl || ''
+    }));
+
+    state.items.push(...newRecords);
+    saveLocalState();
+    refreshAllViews();
+
+    if (navigator.onLine) {
+      try {
+        const res = await callBackend({
+          action: 'addItemsBulk',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          items: newRecords
+        });
+        if (res.ok && Array.isArray(res.items)) {
+          state.items = res.items;
+          saveLocalState();
+          refreshAllViews();
+          showToast(`Saved ${newRecords.length} item(s) to Google Sheet!`);
+        } else {
+          queueBulkAdd(newRecords);
+        }
+      } catch (e) {
+        queueBulkAdd(newRecords);
+      }
+    } else {
+      queueBulkAdd(newRecords);
+    }
+
+    renderWizardCard('Done! ✓', `Added ${newRecords.length} record${newRecords.length === 1 ? '' : 's'} for "${state.wizard.ItemName}"`, `
+      <p style="font-size:13.5px; color:#475569; margin-top:0;">
+        Location: <strong>${escapeHtml(state.wizard.Campus)} · ${escapeHtml(state.wizard.Area)}</strong>
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-sage" onclick="startAddWizard()">➕ Enroll Another Item</button>
+        <button class="btn-secondary" onclick="resetSheldon()">Back to Sheldon Home</button>
+      </div>
+    `);
+  }
+
+  function queueBulkAdd(records) {
+    state.queue.push({ type: 'addBulk', items: records });
+    saveLocalState();
+    updateNetworkBadge();
+    showToast('Saved locally — will sync to Google Sheet when online.');
+  }
+
+  /* Sheldon Update & Find Flows */
+  function startUpdateWizard() {
+    renderWizardCard('Update Item', 'Search for the tool or supply to update:', `
+      <div class="form-group">
+        <input type="search" id="wizUpdateSearch" placeholder="Type name, brand, or serial..." oninput="renderWizUpdateResults()" />
+      </div>
+      <div id="wizUpdateList"></div>
+    `);
+    renderWizUpdateResults();
+    setTimeout(() => document.getElementById('wizUpdateSearch').focus(), 80);
+  }
+
+  function renderWizUpdateResults() {
+    const q = (document.getElementById('wizUpdateSearch')?.value || '').trim().toLowerCase();
+    const matches = state.items.filter(it => {
+      if (!q) return true;
+      return [it['Item Name'], it['Brand / Model'], it['Serial / Asset Tag'], it.Campus, it['Area / Location']]
+        .join(' ').toLowerCase().includes(q);
+    }).slice(0, 15);
+
+    const list = document.getElementById('wizUpdateList');
+    if (!matches.length) {
+      list.innerHTML = `<p style="font-size:13px; color:var(--muted);">No matching items found.</p>`;
+      return;
+    }
+    list.innerHTML = matches.map(it => `
+      <div style="padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px; background:#f8fafc;">
+        <div style="font-weight:800; color:var(--src-navy);">${escapeHtml(it['Item Name'])} <span style="font-size:12px; color:var(--muted);">(Qty: ${escapeHtml(it.Quantity)})</span></div>
+        <div style="font-size:12px; color:#475569; margin-bottom:8px;">${escapeHtml(it.Campus)} · ${escapeHtml(it['Area / Location'])} ${it['Serial / Asset Tag'] ? '• SN: ' + escapeHtml(it['Serial / Asset Tag']) : ''}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn-sm" onclick="quickAdjustQty('${escapeHtml(it.ID)}', 1); renderWizUpdateResults();">+1</button>
+          <button class="btn-sm" onclick="quickAdjustQty('${escapeHtml(it.ID)}', -1); renderWizUpdateResults();">-1</button>
+          <button class="btn-sm" onclick="promptSetQty('${escapeHtml(it.ID)}')">Set Qty</button>
+          <button class="btn-sm" onclick="promptMoveLocation('${escapeHtml(it.ID)}')">Move</button>
+          <button class="btn-sm danger" onclick="markNeedsRepair('${escapeHtml(it.ID)}')">Needs Repair</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function startFindWizard() {
+    renderWizardCard('Find an Item', 'Search across all campuses, rooms, serials, and brands:', `
+      <div class="form-group">
+        <input type="search" id="wizFindSearch" placeholder="e.g. drill, Canton, Rack A, Milwaukee..." oninput="renderWizFindResults()" />
+      </div>
+      <div id="wizFindList"></div>
+    `);
+    renderWizFindResults();
+    setTimeout(() => document.getElementById('wizFindSearch').focus(), 80);
+  }
+
+  function renderWizFindResults() {
+    const q = (document.getElementById('wizFindSearch')?.value || '').trim().toLowerCase();
+    const matches = state.items.filter(it => {
+      if (!q) return true;
+      return [it['Item Name'], it.Campus, it['Area / Location'], it['Brand / Model'], it['Serial / Asset Tag'], it.Description]
+        .join(' ').toLowerCase().includes(q);
+    }).slice(0, 20);
+
+    const list = document.getElementById('wizFindList');
+    if (!matches.length) {
+      list.innerHTML = `<p style="font-size:13px; color:var(--muted);">No matching items found.</p>`;
+      return;
+    }
+    list.innerHTML = matches.map(it => `
+      <div style="padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
+        <div style="font-weight:800; color:var(--src-navy);">${escapeHtml(it['Item Name'])} — Qty: ${escapeHtml(it.Quantity)}</div>
+        <div style="font-size:12.5px; color:#334155;">📍 <strong>${escapeHtml(it.Campus)}</strong> · ${escapeHtml(it['Area / Location'])}</div>
+        ${it['Serial / Asset Tag'] ? `<div style="font-size:12px; color:var(--muted);">SN / Tag: ${escapeHtml(it['Serial / Asset Tag'])}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function showAlertsReport() {
+    const alerts = state.items.filter(isAlertItem);
+    const body = alerts.length === 0
+      ? `<p style="font-size:14px; color:var(--green); font-weight:700;">✅ Zero low-stock supplies or broken tools right now!</p>`
+      : alerts.map(it => `
+          <div style="padding:10px; border:1px solid #fecaca; background:#fef2f2; border-radius:10px; margin-bottom:8px;">
+            <div style="font-weight:800; color:var(--danger);">${escapeHtml(it['Item Name'])} (${escapeHtml(it['Condition / Status'])})</div>
+            <div style="font-size:12px; color:#7f1d1d;">${escapeHtml(it.Campus)} · ${escapeHtml(it['Area / Location'])} • Qty: ${escapeHtml(it.Quantity)} ${it['Min Stock Alert'] ? '(Min: ' + escapeHtml(it['Min Stock Alert']) + ')' : ''}</div>
+          </div>
+        `).join('');
+    renderWizardCard('Low Stock & Repair Report', `${alerts.length} Item${alerts.length === 1 ? '' : 's'} Flagged`, body);
+  }
+
+  /* =========================================================
+     INVENTORY TAB & QUICK ACTIONS
+  ========================================================= */
+  function setInvFilter(filter, btn) {
+    state.invFilter = filter;
+    document.querySelectorAll('#invFilterPills .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderInventory();
+  }
+
+  function setInvCampus(campus, btn) {
+    state.invCampus = campus;
+    document.querySelectorAll('#invCampusPills .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderInventory();
+  }
+
+  function clearInvSearch() {
+    document.getElementById('invSearch').value = '';
+    renderInventory();
+  }
+
+  function renderInventory() {
+    const q = document.getElementById('invSearch').value.trim().toLowerCase();
+    document.getElementById('invClearBtn').style.display = q ? 'block' : 'none';
+
+    const filtered = state.items.filter(it => {
+      if (state.invCampus !== 'ALL' && String(it.Campus) !== state.invCampus) return false;
+      if (state.invFilter === 'Tool' && it.Category !== 'Tool') return false;
+      if (state.invFilter === 'Supply' && it.Category !== 'Supply') return false;
+      if (state.invFilter === 'LOW') {
+        const min = Number(it['Min Stock Alert']);
+        if (isNaN(min) || it['Min Stock Alert'] === '' || Number(it.Quantity) > min) return false;
+      }
+      if (state.invFilter === 'REPAIR') {
+        const st = String(it['Condition / Status'] || '').toLowerCase();
+        if (st !== 'needs repair' && st !== 'broken') return false;
+      }
+      if (state.invFilter === 'DETAILS' && !needsDetails(it)) return false;
+
+      if (q) {
+        const hay = [
+          it.ID, it.Category, it['Item Name'], it.Campus, it['Area / Location'],
+          it['Serial / Asset Tag'], it['Brand / Model'], it.Description, it['Assigned To']
+        ].join(' ').toLowerCase();
+        return q.split(/\s+/).every(t => hay.includes(t));
+      }
+      return true;
+    });
+
+    document.getElementById('invCountLabel').textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+    const list = document.getElementById('inventoryList');
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="inv-card" style="text-align:center; color:var(--muted); padding:28px;">
+        No inventory items match this filter. Use <strong>Sheldon → + Add New Item</strong> to enroll tools and supplies.
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(it => {
+      const catBadge = it.Category === 'Supply'
+        ? `<span class="badge b-supply">Supply</span>`
+        : `<span class="badge b-tool">Tool</span>`;
+
+      const st = String(it['Condition / Status'] || 'Good');
+      let stClass = 'b-good';
+      if (st === 'Needs Repair' || st === 'Broken') stClass = 'b-bad';
+      else if (st === 'In Use') stClass = 'b-warn';
+
+      const detBadge = needsDetails(it) ? `<span class="badge b-details">Needs Details</span>` : '';
+      const photoLink = it.PhotoURL
+        ? `<a class="btn-sm" href="${escapeHtml(it.PhotoURL)}" target="_blank">📷 Photo</a>`
+        : '';
+
+      return `
+        <div class="inv-card">
+          <div class="inv-card-top">
+            <div>
+              <h4 class="inv-title">${escapeHtml(it['Item Name'])}</h4>
+              <div class="inv-meta">📍 ${escapeHtml(it.Campus)} · ${escapeHtml(it['Area / Location'])}</div>
+              ${it['Brand / Model'] || it['Serial / Asset Tag']
+                ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">${[it['Brand / Model'], it['Serial / Asset Tag'] ? 'SN: ' + it['Serial / Asset Tag'] : ''].filter(Boolean).map(escapeHtml).join(' • ')}</div>`
+                : ''}
+              <div class="badges">
+                ${catBadge}
+                <span class="badge ${stClass}">${escapeHtml(st)}</span>
+                ${detBadge}
+              </div>
+            </div>
+            <div class="stepper-box">
+              <button class="step-btn" onclick="quickAdjustQty('${escapeHtml(it.ID)}', -1)">−</button>
+              <span class="step-qty">${escapeHtml(it.Quantity)}</span>
+              <button class="step-btn" onclick="quickAdjustQty('${escapeHtml(it.ID)}', 1)">+</button>
+            </div>
+          </div>
+          <div class="inv-actions">
+            <div style="display:flex; gap:6px;">
+              <button class="btn-sm" onclick="openEditModal('${escapeHtml(it.ID)}')">✏️ Edit</button>
+              ${photoLink}
+            </div>
+            <button class="btn-sm danger" onclick="deleteItemWithPin('${escapeHtml(it.ID)}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function persistItemUpdate(item) {
+    const idx = state.items.findIndex(x => x.ID === item.ID);
+    if (idx >= 0) state.items[idx] = item;
+    saveLocalState();
+    refreshAllViews();
+
+    if (navigator.onLine) {
+      try {
+        const res = await callBackend({
+          action: 'updateItem',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          item: item
+        });
+        if (res.ok && Array.isArray(res.items)) {
+          state.items = res.items;
+          saveLocalState();
+          refreshAllViews();
+          return;
+        }
+      } catch (e) {}
+    }
+
+    state.queue.push({ type: 'update', item: item });
+    saveLocalState();
+    updateNetworkBadge();
+    showToast('Updated locally — will sync when online.');
+  }
+
+  function quickAdjustQty(id, delta) {
+    const item = state.items.find(x => x.ID === id);
+    if (!item) return;
+    const nextQty = Math.max(0, (Number(item.Quantity) || 0) + delta);
+    item.Quantity = String(nextQty);
+    persistItemUpdate(item);
+  }
+
+  function promptSetQty(id) {
+    const item = state.items.find(x => x.ID === id);
+    if (!item) return;
+    const val = prompt(`Set exact quantity for ${item['Item Name']}:`, item.Quantity);
+    if (val === null) return;
+    const num = Number(val);
+    if (isNaN(num) || num < 0) { alert('Enter a valid number.'); return; }
+    item.Quantity = String(num);
+    persistItemUpdate(item);
+    renderWizUpdateResults();
+  }
+
+  function promptMoveLocation(id) {
+    const item = state.items.find(x => x.ID === id);
+    if (!item) return;
+    const newArea = prompt(`New Area / Room in ${item.Campus}:`, item['Area / Location']);
+    if (!newArea || !newArea.trim()) return;
+    item['Area / Location'] = newArea.trim();
+    persistItemUpdate(item);
+    renderWizUpdateResults();
+    showToast('Location updated!');
+  }
+
+  function markNeedsRepair(id) {
+    const item = state.items.find(x => x.ID === id);
+    if (!item) return;
+    item['Condition / Status'] = 'Needs Repair';
+    persistItemUpdate(item);
+    renderWizUpdateResults();
+    showToast('Marked as Needs Repair.');
+  }
+
+  function openEditModal(id) {
+    const it = state.items.find(x => x.ID === id);
+    if (!it) return;
+    document.getElementById('eId').value = it.ID;
+    document.getElementById('ePhotoUrl').value = it.PhotoURL || '';
+    document.getElementById('eCategory').value = it.Category || 'Tool';
+    document.getElementById('eCampus').value = it.Campus || 'Canton';
+    document.getElementById('eName').value = it['Item Name'] || '';
+    document.getElementById('eArea').value = it['Area / Location'] || '';
+    document.getElementById('eQty').value = it.Quantity || '0';
+    document.getElementById('eSerial').value = it['Serial / Asset Tag'] || '';
+    document.getElementById('eStatus').value = it['Condition / Status'] || 'Good';
+    document.getElementById('eBrand').value = it['Brand / Model'] || '';
+    document.getElementById('eSubcat').value = it.Subcategory || '';
+    document.getElementById('eUnitVal').value = it['Unit Value'] || '';
+    document.getElementById('eMinStock').value = it['Min Stock Alert'] || '';
+    document.getElementById('eAssigned').value = it['Assigned To'] || '';
+    document.getElementById('eDesc').value = it.Description || '';
+
+    document.getElementById('editPhotoInput').value = '';
+    document.getElementById('editPhotoStatus').textContent = it.PhotoURL ? 'Existing photo linked.' : '';
+    document.getElementById('editPhotoPreview').style.display = 'none';
+
+    document.getElementById('editModal').style.display = 'flex';
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  function saveEditModal() {
+    const id = document.getElementById('eId').value;
+    const it = state.items.find(x => x.ID === id);
+    if (!it) return;
+
+    it.Category = document.getElementById('eCategory').value;
+    it.Campus = document.getElementById('eCampus').value;
+    it['Item Name'] = document.getElementById('eName').value.trim();
+    it['Area / Location'] = document.getElementById('eArea').value.trim();
+    it.Quantity = document.getElementById('eQty').value || '0';
+    it['Serial / Asset Tag'] = document.getElementById('eSerial').value.trim();
+    it['Condition / Status'] = document.getElementById('eStatus').value;
+    it['Brand / Model'] = document.getElementById('eBrand').value.trim();
+    it.Subcategory = document.getElementById('eSubcat').value.trim();
+    it['Unit Value'] = document.getElementById('eUnitVal').value;
+    it['Min Stock Alert'] = document.getElementById('eMinStock').value;
+    it['Assigned To'] = document.getElementById('eAssigned').value.trim();
+    it.Description = document.getElementById('eDesc').value.trim();
+    it.PhotoURL = document.getElementById('ePhotoUrl').value;
+
+    if (!it['Item Name']) { alert('Item Name is required.'); return; }
+    persistItemUpdate(it);
+    closeModal('editModal');
+    showToast('Item updated!');
+  }
+
+  /* Optional Camera Capture to Google Drive */
+  function handlePhotoUpload(event, statusId, previewId, hiddenUrlId) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const statusEl = document.getElementById(statusId);
+    const previewEl = document.getElementById(previewId);
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const base64Data = e.target.result;
+      previewEl.src = base64Data;
+      previewEl.style.display = 'block';
+
+      if (!navigator.onLine) {
+        statusEl.textContent = 'Offline: Photo previewed locally. Reconnect on Wi-Fi to upload to Drive.';
+        return;
+      }
+
+      statusEl.innerHTML = '<span class="spinner"></span>Uploading photo to Google Drive...';
+      try {
+        const res = await callBackend({
+          action: 'uploadItemPhoto',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          base64Data: base64Data,
+          mimeType: file.type,
+          fileName: file.name
+        });
+        if (!res.ok) {
+          statusEl.textContent = '⚠️ ' + res.error;
+          return;
+        }
+        if (hiddenUrlId) {
+          document.getElementById(hiddenUrlId).value = res.photoUrl;
+        } else {
+          state.wizard.photoUrl = res.photoUrl;
+        }
+        statusEl.textContent = '✅ Photo saved to Google Drive!';
+      } catch (err) {
+        statusEl.textContent = '⚠️ Upload error: ' + err.message;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* =========================================================
+     PIN-LOCKED ADMIN & EXPORT OPERATIONS
+  ========================================================= */
+  async function getValidAdminPin() {
+    if (state.adminPin) return state.adminPin;
+    const pin = prompt('Enter Supervisor Admin PIN:');
+    if (!pin) return null;
+    if (navigator.onLine) {
+      try {
+        const res = await callBackend({
+          action: 'verifyAdminPin',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          adminPin: pin.trim()
+        });
+        if (!res.ok) {
+          alert('Invalid Admin PIN.');
+          return null;
+        }
+      } catch (e) {}
+    }
+    state.adminPin = pin.trim();
+    return state.adminPin;
+  }
+
+  async function unlockAdmin() {
+    const pin = document.getElementById('adminPinInput').value.trim();
+    if (!pin) return;
+    if (navigator.onLine) {
+      try {
+        const res = await callBackend({
+          action: 'verifyAdminPin',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          adminPin: pin
+        });
+        if (!res.ok) {
+          alert('Incorrect Supervisor Admin PIN.');
+          return;
+        }
+      } catch (e) {}
+    }
+    state.adminPin = pin;
+    document.getElementById('adminLockedBox').style.display = 'none';
+    document.getElementById('adminUnlockedBox').style.display = 'block';
+    showToast('Supervisor Admin unlocked.');
+  }
+
+  function saveGasUrl() {
+    const url = document.getElementById('gasUrlInput').value.trim();
+    if (!url) return;
+    state.gasUrl = url;
+    localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+    showToast('Apps Script URL saved.');
+  }
+
+  async function deleteItemWithPin(id) {
+    const pin = await getValidAdminPin();
+    if (!pin) return;
+    if (!confirm('Permanently delete this inventory item?')) return;
+
+    state.items = state.items.filter(x => x.ID !== id);
+    saveLocalState();
+    refreshAllViews();
+
+    if (navigator.onLine) {
+      try {
+        const res = await callBackend({
+          action: 'deleteItem',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          adminPin: pin,
+          id: id
+        });
+        if (res.ok && Array.isArray(res.items)) {
+          state.items = res.items;
+          saveLocalState();
+          refreshAllViews();
+          showToast('Item deleted from Google Sheet.');
+          return;
+        }
+      } catch (e) {}
+    }
+
+    state.queue.push({ type: 'delete', id: id });
+    saveLocalState();
+    updateNetworkBadge();
+    showToast('Deleted locally — will sync when online.');
+  }
+
+  function downloadCSV() {
+    const headers = [
+      'ID', 'Category', 'Item Name', 'Campus', 'Area / Location',
+      'Quantity', 'Serial / Asset Tag', 'Subcategory', 'Description',
+      'Unit Value', 'Total Value', 'Condition / Status', 'Brand / Model',
+      'Min Stock Alert', 'Assigned To', 'PhotoURL', 'Last Updated'
+    ];
+    const rows = [headers.join(',')];
+    state.items.forEach(it => {
+      const q = Number(it.Quantity) || 0;
+      const uv = Number(it['Unit Value']) || 0;
+      const copy = Object.assign({}, it, { 'Total Value': (q * uv).toFixed(2) });
+      rows.push(headers.map(h => `"${String(copy[h] || '').replace(/"/g, '""')}"`).join(','));
+    });
+    triggerDownload(rows.join('
+'), `RiverRack_Inventory_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+  }
+
+  function downloadJSON() {
+    triggerDownload(JSON.stringify(state.items, null, 2), `RiverRack_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+  }
+
+  function triggerDownload(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function restoreJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!Array.isArray(parsed)) throw new Error('Invalid backup format.');
+        if (!confirm(`Restore ${parsed.length} items from JSON backup?`)) return;
+        state.items = parsed;
+        saveLocalState();
+        refreshAllViews();
+        if (navigator.onLine && state.adminPin) {
+          await callBackend({
+            action: 'importMaster',
+            email: state.session.email,
+            passcode: state.session.passcode,
+            adminPin: state.adminPin,
+            mode: 'replace',
+            items: parsed
+          });
+        }
+        showToast('JSON backup restored!');
+      } catch (err) {
+        alert('Restore failed: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function parseCSVText(text) {
+    const lines = text.split(/?
+/).filter(l => l.trim());
+    if (lines.length < 2) return [];
+    const parseLine = (line) => {
+      const out = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQ = !inQ; }
+        else if (ch === ',' && !inQ) { out.push(cur); cur = ''; }
+        else { cur += ch; }
+      }
+      out.push(cur);
+      return out;
+    };
+    const headers = parseLine(lines[0]).map(h => h.trim());
+    return lines.slice(1).map(l => {
+      const vals = parseLine(l);
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = (vals[idx] || '').trim(); });
+      return obj;
+    });
+  }
+
+  function importCSV(mode) {
+    const file = document.getElementById('csvImportInput').files[0];
+    if (!file) { alert('Select a .csv file first.'); return; }
+    if (mode === 'replace' && !confirm('Replace ALL existing inventory with this CSV?')) return;
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const imported = parseCSVText(e.target.result);
+      if (!imported.length) { alert('CSV file is empty.'); return; }
+
+      if (mode === 'replace') {
+        state.items = imported;
+      } else {
+        const map = new Map(state.items.map(it => [it.ID, it]));
+        imported.forEach(row => {
+          const id = row.ID || ('SRC-I' + Date.now().toString().slice(-6) + Math.floor(Math.random()*90+10));
+          row.ID = id;
+          map.set(id, Object.assign({}, map.get(id) || {}, row));
+        });
+        state.items = Array.from(map.values());
+      }
+      saveLocalState();
+      refreshAllViews();
+
+      if (navigator.onLine && state.adminPin) {
+        try {
+          const res = await callBackend({
+            action: 'importMaster',
+            email: state.session.email,
+            passcode: state.session.passcode,
+            adminPin: state.adminPin,
+            mode: mode,
+            items: imported
+          });
+          if (res.ok && Array.isArray(res.items)) {
+            state.items = res.items;
+            saveLocalState();
+            refreshAllViews();
+          }
+        } catch (err) {}
+      }
+      showToast(`Imported ${imported.length} items (${mode})!`);
+    };
+    reader.readAsText(file);
+  }
+
+  async function clearAllInventory() {
+    if (!state.adminPin) return;
+    if (!confirm('Are you sure you want to permanently clear ALL inventory items?')) return;
+    state.items = [];
+    saveLocalState();
+    refreshAllViews();
+
+    if (navigator.onLine) {
+      try {
+        await callBackend({
+          action: 'clearInventory',
+          email: state.session.email,
+          passcode: state.session.passcode,
+          adminPin: state.adminPin
+        });
+      } catch (e) {}
+    }
+    showToast('All inventory cleared.');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
