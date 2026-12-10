@@ -846,8 +846,8 @@
       <label>Crew Passcode</label>
       <input type="password" id="loginPasscode" placeholder="Enter crew passcode" onkeydown="if(event.key==='Enter') submitLogin()" />
     </div>
-    <div class="form-group" id="loginUrlGroup">
-      <label>Apps Script Web App URL (Saved on this device)</label>
+    <div class="form-group" id="loginUrlGroup" style="display:none;">
+      <label>Apps Script Web App URL</label>
       <input type="url" id="loginGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
     <div id="loginError" style="color:var(--danger); font-size:13px; font-weight:700; margin-bottom:8px;"></div>
@@ -965,8 +965,7 @@
 </div>
 
 <script>
-  // Optional: Paste your deployed Google Apps Script Web App URL below after deploying Code.gs
-  const DEFAULT_GAS_URL = "";
+  const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzJSh41ZrN2-ISD5PEZAc62BWr65cRck8wY21-570U9wMvoJRn1mZZZXt1RDURbkMlY/exec";
 
   const STORAGE_KEYS = {
     SESSION: 'src_riverrack_session_v1',
@@ -999,11 +998,8 @@
     window.addEventListener('online', () => { updateNetworkBadge(); flushSyncQueue(); });
     window.addEventListener('offline', updateNetworkBadge);
 
-    document.getElementById('loginGasUrl').value = state.gasUrl || '';
-    document.getElementById('gasUrlInput').value = state.gasUrl || '';
-    if (state.isGasEmbedded) {
-      document.getElementById('loginUrlGroup').style.display = 'none';
-    }
+    document.getElementById('loginGasUrl').value = state.gasUrl || DEFAULT_GAS_URL;
+    document.getElementById('gasUrlInput').value = state.gasUrl || DEFAULT_GAS_URL;
 
     if (!state.session) {
       document.getElementById('loginModal').style.display = 'flex';
@@ -1063,9 +1059,9 @@
       });
     }
 
-    const url = (state.gasUrl || '').trim();
+    const url = (state.gasUrl || DEFAULT_GAS_URL || '').trim();
     if (!url) {
-      throw new Error('Google Apps Script Web App URL is not configured yet.');
+      throw new Error('Google Apps Script Web App URL is not configured.');
     }
 
     const response = await fetch(url, {
@@ -1089,11 +1085,7 @@
     const btn = document.getElementById('loginBtn');
     errBox.textContent = '';
 
-    if (!state.isGasEmbedded) {
-      if (!urlInput) {
-        errBox.textContent = 'Paste your deployed Google Apps Script Web App URL first.';
-        return;
-      }
+    if (urlInput) {
       state.gasUrl = urlInput;
       localStorage.setItem(STORAGE_KEYS.GAS_URL, urlInput);
       document.getElementById('gasUrlInput').value = urlInput;
@@ -1982,8 +1974,7 @@
       const copy = Object.assign({}, it, { 'Total Value': (q * uv).toFixed(2) });
       rows.push(headers.map(h => `"${String(copy[h] || '').replace(/"/g, '""')}"`).join(','));
     });
-    triggerDownload(rows.join('
-'), `RiverRack_Inventory_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+    triggerDownload(rows.join('\n'), `RiverRack_Inventory_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
   }
 
   function downloadJSON() {
@@ -2031,8 +2022,7 @@
   }
 
   function parseCSVText(text) {
-    const lines = text.split(/?
-/).filter(l => l.trim());
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
     if (lines.length < 2) return [];
     const parseLine = (line) => {
       const out = [];
