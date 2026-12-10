@@ -1304,17 +1304,24 @@
 
   function setWizardCampus(campus) {
     state.wizard.Campus = campus;
+    // Dynamically show rooms already created by staff for this campus
+    const existingRooms = [...new Set(
+      state.items
+        .filter(it => String(it.Campus || '').toLowerCase() === campus.toLowerCase())
+        .map(it => String(it['Area / Location'] || '').trim())
+        .filter(Boolean)
+    )].sort();
+
+    const chipsHtml = existingRooms.length > 0
+      ? `<div class="chip-row">${existingRooms.map(r => `<button class="chip-btn" onclick="pickAreaChip('${escapeHtml(r).replace(/'/g, "\'")}')">${escapeHtml(r)}</button>`).join('')}</div>`
+      : '';
+
     renderWizardCard('Step 3 of 6 • Area / Room', `Where in ${campus} is it stored?`, `
       <div class="form-group">
-        <input type="text" id="wizAreaInput" placeholder="e.g. Tool Crib - Rack A, Maintenance Shop" onkeydown="if(event.key==='Enter') submitWizardArea()" />
+        <input type="text" id="wizAreaInput" placeholder="Enter room, shop, or rack name..." onkeydown="if(event.key==='Enter') submitWizardArea()" />
       </div>
       <button class="btn-primary" onclick="submitWizardArea()">Next →</button>
-      <div class="chip-row">
-        <button class="chip-btn" onclick="pickAreaChip('Tool Crib - Rack A')">Tool Crib - Rack A</button>
-        <button class="chip-btn" onclick="pickAreaChip('Maintenance Shop')">Maintenance Shop</button>
-        <button class="chip-btn" onclick="pickAreaChip('Bay 2 Floor')">Bay 2 Floor</button>
-        <button class="chip-btn" onclick="pickAreaChip('Mechanical Room')">Mechanical Room</button>
-      </div>
+      ${chipsHtml}
     `);
     setTimeout(() => document.getElementById('wizAreaInput').focus(), 80);
   }
