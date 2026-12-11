@@ -831,7 +831,7 @@
   </button>
 </nav>
 
-<!-- LOGIN MODAL (Zero inventory data in public HTML) -->
+<!-- LOGIN MODAL -->
 <div class="modal-backdrop" id="loginModal">
   <div class="modal">
     <h2>RiverRack Crew Sign-In</h2>
@@ -966,6 +966,7 @@
 
 <script>
   const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzJSh41ZrN2-ISD5PEZAc62BWr65cRck8wY21-570U9wMvoJRn1mZZZXt1RDURbkMlY/exec";
+  const API_SECRET      = "SRC-HA-9f8a7d6c5e4b3a2f1d0c9b8a7e6f5d4c";
 
   const STORAGE_KEYS = {
     SESSION: 'src_riverrack_session_v1',
@@ -1050,12 +1051,14 @@
   }
 
   async function callBackend(payload) {
+    const securedPayload = Object.assign({ apiSecret: API_SECRET }, payload);
+
     if (state.isGasEmbedded) {
       return new Promise((resolve, reject) => {
         google.script.run
           .withSuccessHandler(res => resolve(res))
           .withFailureHandler(err => reject(err))
-          .handleClientRequest(payload);
+          .handleClientRequest(securedPayload);
       });
     }
 
@@ -1067,7 +1070,7 @@
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(securedPayload),
       redirect: 'follow'
     });
 
@@ -1228,7 +1231,6 @@
       document.getElementById('alertSummaryDesc').textContent = 'All stock & tools look good';
     }
 
-    // Export Stats
     let totalVal = 0;
     let toolsCount = 0;
     state.items.forEach(it => {
@@ -1304,7 +1306,6 @@
 
   function setWizardCampus(campus) {
     state.wizard.Campus = campus;
-    // Dynamically show rooms already created by staff for this campus
     const existingRooms = [...new Set(
       state.items
         .filter(it => String(it.Campus || '').toLowerCase() === campus.toLowerCase())
@@ -1313,7 +1314,7 @@
     )].sort();
 
     const chipsHtml = existingRooms.length > 0
-      ? `<div class="chip-row">${existingRooms.map(r => `<button class="chip-btn" onclick="pickAreaChip('${escapeHtml(r).replace(/'/g, "\'")}')">${escapeHtml(r)}</button>`).join('')}</div>`
+      ? `<div class="chip-row">${existingRooms.map(r => `<button class="chip-btn" onclick="pickAreaChip('${escapeHtml(r).replace(/'/g, "\\'")}')">${escapeHtml(r)}</button>`).join('')}</div>`
       : '';
 
     renderWizardCard('Step 3 of 6 • Area / Room', `Where in ${campus} is it stored?`, `
@@ -1393,7 +1394,6 @@
       return;
     }
 
-    // Tool serial flow
     if (qty === 1) {
       renderWizardCard('Step 6 of 6 • Serial / Asset Tag', 'Enter Serial / Asset Tag (or skip):', `
         <div class="form-group">
